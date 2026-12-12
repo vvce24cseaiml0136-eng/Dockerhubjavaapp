@@ -1,50 +1,54 @@
+
 pipeline {
     agent any
 
     tools {
-        jdk 'JDK17'
-        maven 'Maven3'
+        jdk 'JDK21'
+        maven 'Maven'
     }
 
     environment {
-        IMAGE_NAME = 'DOCKERHUB_USERNAME/dockerhub-java-app'
-        IMAGE_TAG = 'latest'
+        DOCKER_IMAGE = 'YOUR_DOCKERHUB_USERNAME/dockerhubjavaapp'
     }
 
     stages {
-        stage('Checkout') {
+
+        stage('Git Checkout') {
             steps {
-                checkout scm
+                git branch: 'main',
+                    url: 'https://github.com/vvce24cseaiml0136-eng/Dockerhubjavaapp.git'
             }
         }
 
         stage('Build') {
             steps {
-                bat 'mvn -B clean package'
+                bat 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test'
             }
         }
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+                bat 'docker build -t %DOCKER_IMAGE% .'
             }
         }
 
-        stage('Docker Hub Login and Push') {
-          steps {
-                            withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-credentials',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_TOKEN'
-                )]) {
-                    bat '''
-                        @echo off
-                        echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE_NAME%:%IMAGE_TAG%
-                        if errorlevel 1 exit /b 1
-                        docker logout
-                    '''
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    bat 'docker login -u %DOCKER_USER% -p %DOCKER_PASS%'
+                    bat 'docker push %DOCKER_IMAGE%'
                 }
             }
         }
@@ -52,14 +56,11 @@ pipeline {
 
     post {
         success {
-            echo 'Application built and Docker image pushed successfully.'
+            echo 'Build completed successfully!'
         }
+
         failure {
-            echo 'Pipeline failed. Check the Console Output.'
-        }
-        always {
-            echo 'Pipeline execution finished.'
+            echo 'Build failed. Check the console output.'
         }
     }
 }
-            steps {
