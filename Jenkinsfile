@@ -18,14 +18,20 @@ pipeline {
         stage('Check Tools') {
             steps {
                 bat 'java -version'
-                bat 'mvn -version'
+
+                bat '''
+                    call "C:\\Users\\Sushmitha K\\Downloads\\apache-maven-3.10.3-bin\\apache-maven-3.10.3\\bin\\mvn.cmd" -version
+                '''
+
                 bat 'docker --version'
             }
         }
 
         stage('Build') {
             steps {
-                bat 'mvn -B clean package'
+                bat '''
+                    call "C:\\Users\\Sushmitha K\\Downloads\\apache-maven-3.10.3-bin\\apache-maven-3.10.3\\bin\\mvn.cmd" -B clean package
+                '''
             }
         }
 
@@ -46,6 +52,7 @@ pipeline {
                 ]) {
                     bat '''
                         @echo off
+
                         echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
                         if errorlevel 1 exit /b 1
 
