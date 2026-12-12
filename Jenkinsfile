@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'DOCKERHUB_USERNAME/dockerhub-java-app'
+        IMAGE_NAME = 'sushmitha416/dockerhub-java-app'
         IMAGE_TAG = 'latest'
     }
 
