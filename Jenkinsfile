@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'sushmitha416/jenkins-java-app'
+        DOCKER_IMAGE = 'sushmitha416/dockerhub-java-app'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
     }
 
@@ -12,7 +12,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/vvce24cseaiml0146-bot/sonar.git'
+                    url: 'https://github.com/vvce24cseaiml0136-eng/Dockerhubjavaapp.git'
             }
         }
 
